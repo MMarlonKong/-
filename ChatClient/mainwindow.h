@@ -2,6 +2,8 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QTcpSocket>
+#include <QByteArray>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -19,5 +21,9 @@ public:
 
 private:
     Ui::MainWindow *ui;
+    QTcpSocket* socket;
+    QByteArray receiveBuffer;
+
+    void sendMessageToServer(const QString& message);
 };
 #endif // MAINWINDOW_H
