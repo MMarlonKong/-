@@ -4,6 +4,8 @@
 #include <QtEndian>
 #include <QtEndian>
 #include <cstring>
+#include <QTextCursor>
+#include <QTime>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -85,7 +87,8 @@ MainWindow::MainWindow(QWidget *parent)
             receiveBuffer.remove(0, 4 + length);
 
             QString text = QString::fromUtf8(body);
-            ui->chatTextEdit->append(text);
+            QString time = QTime::currentTime().toString("HH:mm:ss");
+            ui->chatTextEdit->append("[" + time + "] " + text);
         }
     });
 
@@ -104,12 +107,38 @@ MainWindow::MainWindow(QWidget *parent)
 
         sendMessageToServer(chatMsg);
 
-        ui->chatTextEdit->append("Me: " + message);
+        QString time = QTime::currentTime().toString("HH:mm:ss");
+        ui->chatTextEdit->append("[" + time + "] Me: " + message);
+
         ui->messageLineEdit->clear();
     });
 
     connect(ui->messageLineEdit, &QLineEdit::returnPressed, this, [=]() {
         ui->sendButton->click();
+    });
+
+    connect(ui->searchButton, &QPushButton::clicked, this, [=]() {
+        QString keyword = ui->searchLineEdit->text();
+
+        if (keyword.isEmpty()) {
+            return;
+        }
+
+        bool found = ui->chatTextEdit->find(keyword);
+
+        if (!found) {
+            ui->chatTextEdit->moveCursor(QTextCursor::Start);
+            found = ui->chatTextEdit->find(keyword);
+        }
+
+        if (!found) {
+            //ui->chatTextEdit->append("search not found: " + keyword);
+            ui->statusbar->showMessage("search not found: " + keyword, 3000);
+        }
+    });
+
+    connect(ui->searchLineEdit, &QLineEdit::returnPressed, this, [=]() {
+        ui->searchButton->click();
     });
 }
 
